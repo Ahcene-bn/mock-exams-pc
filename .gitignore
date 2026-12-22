@@ -37,3 +37,5 @@ build/
 
 ### Mac OS ###
 .DS_Store
+### Sujets des années précédentes (non publiés) ###
+/annales/

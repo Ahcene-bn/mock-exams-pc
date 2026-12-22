@@ -1,6 +1,9 @@
 # Examens blancs — Patrons et composants (MIAGE 2027)
 
-Chaque dossier `examens/examen-0X` est un sujet complet de **2 h, noté sur 20, sans aucun document**.
+> **Attention au format.** Le véritable examen comporte **quatre mises en situation** en 2 h, de difficulté croissante. Les six sujets ci-dessous n'en ont qu'une : ils servent d'entraînement approfondi, en attendant les sujets au bon format.
+> Ne pas ouvrir le dossier `prof/` : il contient les solutions des sujets à venir.
+
+Chaque dossier `examens/examen-0X` se fait **sans aucun document** et est noté sur 20.
 
 | Examen | Mise en situation |
 |--------|-------------------|
