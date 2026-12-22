@@ -47,14 +47,16 @@
 
 - 8 examens de 2 h, sans aucun document.
 - 4 mises en situation par examen, de difficulté croissante.
-- À confirmer avec les annales : forme des questions, barème, code fourni ou non, nombre de diagrammes par situation.
+- Pour **chacune** des 4 situations : patron justifié, diagramme de classes, diagramme de séquence, implémentation Kotlin et tests écrits par l'étudiant.
+- Conditions : IntelliJ sans autocomplétion, aucun test fourni.
+- À confirmer avec les annales : forme des questions, barème, code de départ fourni ou non.
 
 | Situation | Contenu | Temps | Points (provisoire) |
 |-----------|---------|-------|---------------------|
-| S1 | un patron, signaux clairs | 20 min | 3 |
-| S2 | un patron, avec un faux ami plausible | 25 min | 4 |
-| S3 | deux patrons | 30 min | 6 |
-| S4 | trois patrons, besoin exprimé seulement en termes métier | 40 min | 7 |
+| S1 | un patron, signaux clairs | 22 min | 3 |
+| S2 | un patron, avec un faux ami plausible | 26 min | 4 |
+| S3 | deux patrons | 32 min | 6 |
+| S4 | trois patrons, besoin exprimé seulement en termes métier | 35 min | 7 |
 
 Reste 5 min de relecture.
 
@@ -160,7 +162,10 @@ Les autres mélanges du tableau (État + Observateur, Adaptateur + Proxy, etc.) 
 - Aucun nom de patron ni vocabulaire révélateur dans l'énoncé, le code, les tests, les paquets, les commits.
 - L'énoncé se suffit à lui-même : rappeler toute formule ou signature nécessaire, ne jamais renvoyer au cours.
 - S4 : ne pas dire combien de patrons sont attendus.
-- Code à écrire : 40 à 80 lignes par situation, comme dans les TP.
+- Code à écrire : 25 à 50 lignes par situation, tests compris. Il y a 8 diagrammes à faire en 2 h : fournir tout le code qui n'apprend rien (données, matériel, affichage).
+- Ne pas fournir de tests ni dire quoi tester. L'énoncé donne des règles vérifiables ; le barème note les tests (cas normal, cas limite, erreur).
+- Dans `réponse.md` : un exemple de tests attendus, plus des tests de correction à copier après l'épreuve pour vérifier sa solution.
+- Sans autocomplétion : préférer des noms courts et une bibliothèque standard simple.
 - Diagrammes attendus avec les rôles des schémas du cours (repris de Refactoring Guru).
 - Séquences : le cours en montre avec `loop` et `alt`, en demander qui les exigent.
 - Corrigé : exécuter tous les tests sur le corrigé avant de publier.
