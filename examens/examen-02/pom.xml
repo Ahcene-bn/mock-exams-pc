@@ -11,18 +11,12 @@
     </parent>
 
     <artifactId>examen-02</artifactId>
+    <packaging>pom</packaging>
 
-    <build>
-        <sourceDirectory>src/main/kotlin</sourceDirectory>
-        <testSourceDirectory>src/test/kotlin</testSourceDirectory>
-        <plugins>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <configuration>
-                    <mainClass>fr.uga.miage.m1.boutique.MainKt</mainClass>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
+    <modules>
+        <module>situation-1</module>
+        <module>situation-2</module>
+        <module>situation-3</module>
+        <module>situation-4</module>
+    </modules>
 </project>

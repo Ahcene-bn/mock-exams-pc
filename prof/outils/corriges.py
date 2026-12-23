@@ -20,12 +20,14 @@ def appliquer(base,corr):
             os.makedirs(os.path.dirname(p),exist_ok=True); io.open(p,'w',encoding='utf-8',newline='\n').write(body); nb+=1
         print('examen',n,':',nb,'fichiers de corrigé')
 appliquer(f'{dst}/depart',False); appliquer(f'{dst}/corrige',True)
-P={}
-for v,cmd in (('depart','test-compile'),('corrige','test')):
-    P[v]=subprocess.Popen(f'mvn -q -B -T 3 {cmd} -Dmaven.test.failure.ignore=true',shell=True,cwd=f'{dst}/{v}',stdout=open(f'{dst}/{v}.log','w'),stderr=subprocess.STDOUT)
-for v,p in P.items():
-    r=p.wait(); err=[l.strip() for l in io.open(f'{dst}/{v}.log',encoding='utf-8',errors='replace') if re.search(r'\.kt:|<<< |BUILD FAIL|expected:|Exception:',l) and 'WARN' not in l]
-    print('==',v,'code',r); print('\n'.join(x[-260:] for x in err[:30]))
+# un seul Maven pour les deux versions : les modules de départ sont renommés pour rester uniques
+for f in glob.glob(f'{dst}/depart/**/pom.xml',recursive=True):
+    x=rd(f).replace('<artifactId>examen-','<artifactId>depart-').replace('<artifactId>mock-exams-pc','<artifactId>depart-racine')
+    io.open(f,'w',encoding='utf-8').write(x)
+io.open(f'{dst}/pom.xml','w',encoding='utf-8').write('<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>v</groupId><artifactId>v</artifactId><version>1</version><packaging>pom</packaging><modules><module>depart</module><module>corrige</module></modules></project>')
+r=subprocess.run(f'mvn -q -B -T {min(6,os.cpu_count() or 2)} test -Dmaven.test.failure.ignore=true',shell=True,cwd=dst,stdout=open(f'{dst}/mvn.log','w'),stderr=subprocess.STDOUT).returncode
+err=[l.strip() for l in io.open(f'{dst}/mvn.log',encoding='utf-8',errors='replace') if re.search(r'\.kt:|<<< |BUILD FAIL|expected:|Exception:|ERROR',l) and 'WARN' not in l]
+print('== maven code',r); print('\n'.join(x[-260:] for x in err[:30]))
 for f in sorted(glob.glob(f'{dst}/corrige/examens/*/*/target/surefire-reports/*.txt')):
     f=f.replace('\\','/'); print('/'.join(f.split('/')[-5:-3]),f.split('/')[-1][:-4],re.search(r'Tests run.*?Err\w+: \d+',rd(f))[0])
 jar=glob.glob(os.path.expanduser('~/.m2/repository/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.jar'))[0]
