@@ -49,14 +49,14 @@
 - 4 mises en situation par examen, de difficulté croissante.
 - Pour **chacune** des 4 situations : patron justifié, diagramme de classes, diagramme de séquence, implémentation Kotlin et tests écrits par l'étudiant.
 - Conditions : IntelliJ sans autocomplétion, aucun test fourni.
-- À confirmer avec les annales : forme des questions, barème, code de départ fourni ou non.
+- Aucun vrai sujet trouvé : la forme des questions et le barème sont des choix personnels.
 
-| Situation | Contenu | Temps | Points (provisoire) |
-|-----------|---------|-------|---------------------|
-| S1 | un patron, signaux clairs | 22 min | 3 |
+| Situation | Contenu | Temps | Points |
+|-----------|---------|-------|--------|
+| S1 | un patron, signaux clairs | 22 min | 4 |
 | S2 | un patron, avec un faux ami plausible | 26 min | 4 |
-| S3 | deux patrons | 32 min | 6 |
-| S4 | trois patrons, besoin exprimé seulement en termes métier | 35 min | 7 |
+| S3 | deux patrons | 33 min | 6 |
+| S4 | deux patrons, besoin exprimé seulement en termes métier | 34 min | 6 |
 
 Reste 5 min de relecture.
 
@@ -78,6 +78,8 @@ Chaque patron à savoir apparaît **une fois seul** (S1 ou S2) et **au moins une
 **Mise à jour du 23 décembre 2026** : l'étudiant demande **un ou deux** patrons par situation, jamais trois. Le tableau ci-dessus fait foi ; dans la section 3, retirer le troisième patron des S4. Barème 4 / 4 / 6 / 6, temps 22 / 26 / 33 / 34 min. L'étudiant se sent faible en Abstract Factory et moyen sur les structurels. Chaque corrigé doit avoir un tableau « mots-clés de l'énoncé ».
 
 ## 3. Idées de situations
+
+**Les 8 examens sont écrits** : les énoncés et `réponse.md` font foi, cette section n'est gardée que pour mémoire.
 
 ### Examen 1
 

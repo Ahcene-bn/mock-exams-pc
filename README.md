@@ -1,42 +1,41 @@
 # Examens blancs — Patrons et composants (MIAGE 2027)
 
-> **Attention au format.** Le véritable examen comporte **quatre mises en situation** en 2 h, de difficulté croissante. Les six sujets ci-dessous n'en ont qu'une : ils servent d'entraînement approfondi, en attendant les sujets au bon format.
-> Ne pas ouvrir le dossier `prof/` : il contient les solutions des sujets à venir.
+Huit examens de **2 heures**, notés sur 20, **sans aucun document**. Chacun contient quatre mises en situation indépendantes, de difficulté croissante. Chaque situation cache un ou deux patrons, à trouver grâce aux mots-clés de l'énoncé.
 
-Chaque dossier `examens/examen-0X` se fait **sans aucun document** et est noté sur 20.
+> Ne pas ouvrir le dossier `prof/` ni un `réponse.md` avant d'avoir fini : ils contiennent les patrons cachés.
 
-| Examen | Mise en situation |
-|--------|-------------------|
-| [01](examens/examen-01/sujet.md) | Le domaine skiable de Chamrousse |
-| [02](examens/examen-02/sujet.md) | Les frais de livraison de Belledonne Market |
-| [03](examens/examen-03/sujet.md) | Les salles d'évasion de Mystère & Cie |
-| [04](examens/examen-04/sujet.md) | Le portefeuille de Vercors Assurances |
-| [05](examens/examen-05/sujet.md) | Les dossiers médicaux de la clinique des Alpes |
-| [06](examens/examen-06/sujet.md) | Les bornes de recharge du campus |
+| Examen | Situation 1 | Situation 2 | Situation 3 | Situation 4 |
+|---|---|---|---|---|
+| [01](examens/examen-01/sujet.md) | Paiement au cinéma | Domaine skiable | Location de vélos | Archives départementales |
+| [02](examens/examen-02/sujet.md) | Frais de livraison | Borne de recharge | Plan du musée | Certificats de la mairie |
+| [03](examens/examen-03/sujet.md) | Réservation de séjours | Dossiers de la clinique | Relevés bancaires | Régie du théâtre |
+| [04](examens/examen-04/sujet.md) | Connexions à la base | Contrats d'assurance | Atelier de réparation | Catalogue de formations |
+| [05](examens/examen-05/sujet.md) | Badges du campus | Retouche photo | Recherche d'adresses | Sauvegardes |
+| [06](examens/examen-06/sujet.md) | Contrats de travail | Export des fichiers | Éditeur de sondages | Salle des ventes |
+| [07](examens/examen-07/sujet.md) | Fil d'actualité | Salles d'évasion | Plans de table | Billets d'avion |
+| [08](examens/examen-08/sujet.md) | Machine à boissons | Devis de chantier | Sortie du parking | Jeu de plateau |
 
-## Contenu d'un examen
+## Avant de commencer
 
-- `sujet.md` : l'énoncé à lire en premier.
-- `src/` : le mini-projet Kotlin à compléter ou à refaire, avec ses tests.
-- `copie.md` : la feuille où rédiger les réponses.
-- `uml/` : les diagrammes StarUML.
-- `réponse.md` : le corrigé avec barème. **À ouvrir seulement après les 2 heures.**
+1. Dans IntelliJ, recharger le projet Maven (fenêtre Maven, bouton « Reload All Maven Projects »).
+2. Couper l'autocomplétion et l'assistant IA.
+3. Ouvrir `sujet.md`, `copie.md` et StarUML. Lancer un chronomètre de 2 heures.
 
-## Organisation conseillée
+## Pendant l'examen
+
+Pour **chacune** des quatre situations : le patron justifié, les questions de justification, le diagramme de classes, le diagramme de séquence, le code et les tests.
 
 | Temps | Travail |
-|-------|---------|
-| 0 h 00 – 0 h 25 | Lire le sujet et le code, lancer `Main.kt`, partie A |
-| 0 h 25 – 1 h 00 | Diagrammes de classes et de séquence |
-| 1 h 00 – 1 h 45 | Implémentation |
-| 1 h 45 – 2 h 00 | Partie D et relecture |
+|---|---|
+| 0 h 00 – 0 h 22 | Situation 1 |
+| 0 h 22 – 0 h 48 | Situation 2 |
+| 0 h 48 – 1 h 21 | Situation 3 |
+| 1 h 21 – 1 h 55 | Situation 4 |
+| 1 h 55 – 2 h 00 | Relecture |
 
-## Lancer les tests d'un examen
+Le `Main.kt` de chaque situation tourne dès le départ, mais son résultat est faux : c'est le code à refaire. Aucun test n'est fourni, il faut les écrire.
 
-Dans IntelliJ, recharger le projet Maven puis lancer la classe de test de l'examen. En ligne de commande :
+## Après les 2 heures
 
-```shell
-mvn -pl examens/examen-01 test
-```
-
-Les tests échouent en grande partie au départ : c'est normal.
+1. Ouvrir `réponse.md` et se noter avec le barème de `sujet.md`.
+2. Copier chaque `CorrectionTest` dans `situation-N/src/test/kotlin/<paquet>/` et le lancer. Il n'utilise que `Configuration.kt` et le code fourni : il vérifie donc aussi une solution différente du corrigé.
