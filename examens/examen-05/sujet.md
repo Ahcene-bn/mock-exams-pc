@@ -1,82 +1,193 @@
-# Examen blanc 05 — Les dossiers médicaux de la clinique des Alpes
+# Examen blanc 05
 
 **Durée : 2 h — 20 points — Aucun document autorisé : ni cours, ni TP, ni internet, ni IA**
 
-## 1. Mise en situation
+IntelliJ sans autocomplétion, StarUML pour les diagrammes. N'ouvrez pas `réponse.md` avant la fin.
 
-La clinique des Alpes stocke ses dossiers patients chez un hébergeur de santé agréé. Une bibliothèque fournie par l'hébergeur, `DossiersDistants`, permet de les lire et d'y ajouter des notes. Une quinzaine d'écrans utilisent déjà l'interface `Dossiers`.
+| Situation | Titre | Projet | Temps conseillé | Points |
+|---|---|---|---|---|
+| 1 | Les badges du campus | `situation-1/` | 22 min | 4 |
+| 2 | Le logiciel de retouche photo | `situation-2/` | 26 min | 4 |
+| 3 | La recherche d'adresses | `situation-3/` | 33 min | 6 |
+| 4 | Les sauvegardes de l'entreprise | `situation-4/` | 34 min | 6 |
 
-L'audit annuel vient de tomber.
+Gardez 5 minutes pour vous relire. Les situations sont indépendantes et de difficulté croissante.
 
-> **Conclusions de l'audit**
+## Travail demandé, le même pour chaque situation
+
+| | Question | Sur 4 | Sur 6 |
+|---|---|---|---|
+| **a** | **Patron(s).** Nommez le ou les patrons de conception (un ou deux) qui répondent au besoin. Expliquez pourquoi en citant les mots de l'énoncé, puis dites pourquoi un patron proche convient moins bien. | 0,75 | 1 |
+| **b** | **Choix techniques.** Répondez aux questions de justification de la situation, en trois ou quatre lignes chacune : votre choix, ce qu'il apporte, en quoi il est meilleur que l'autre solution, ce qu'il coûte. | 0,75 | 1,25 |
+| **c** | **Diagramme de classes** de votre solution, avec le rôle de chaque classe dans le patron. | 0,75 | 1,25 |
+| **d** | **Diagramme de séquence** du scénario indiqué. | 0,5 | 0,75 |
+| **e** | **Implémentation** en Kotlin. Les règles sont respectées et `Main.kt` fonctionne sans changement. | 0,75 | 1 |
+| **f** | **Tests.** Écrivez vos tests dans `src/test/kotlin` : cas normal, cas limite, erreur. | 0,5 | 0,75 |
+
+Dans chaque projet, le fichier `Configuration.kt` relie les objets : gardez la signature de ses fonctions et changez leur corps. Vous pouvez créer, modifier ou supprimer tout ce qui n'est pas indiqué comme non modifiable.
+
+**Rendu** : réponses dans `copie.md`, diagrammes dans `uml/`, code et tests dans chaque projet.
+
+---
+
+# Situation 1 — Les badges du campus
+
+**Contexte.** Le campus délivre des badges d'accès pour les invités, les étudiants et le personnel. On peut les demander à une borne ou au secrétariat. Chacun des deux crée lui-même les badges, avec son propre `when`.
+
+**Ce que dit l'équipe**
+
+> — *Étudiante en chimie* : « Mon badge fait à la borne ouvre le laboratoire. Celui de mon amie, fait au secrétariat, ne l'ouvre pas. »
 >
-> 1. « N'importe quel employé connecté peut ouvrir n'importe quel dossier. »
-> 2. « Aucune trace ne permet de savoir qui a consulté quoi, ni qui a **essayé** de le faire. »
-> 3. « Un même dossier est téléchargé jusqu'à quarante fois en cinq minutes. Chaque appel est facturé par l'hébergeur. »
-> 4. « La connexion chiffrée est ouverte au démarrage de chaque poste, même si personne ne consulte de dossier. »
+> — *Développeur* : « Préparer un badge demande des informations différentes selon le type : la liste de la scolarité, un code du coffre… C'est recopié à chaque guichet. »
+>
+> — *Directeur* : « L'an prochain on ajoute les anciens étudiants, et une application mobile qui délivre aussi des badges. »
+>
+> — *Développeuse* : « La borne et le secrétariat devraient demander un badge par son type, et ne connaître que l'interface `Badge`. »
 
-> **Échanges avec l'équipe**
->
-> — *Hébergeur* : « Notre bibliothèque est certifiée. Si vous la modifiez, vous perdez l'agrément. »
->
-> — *Cheffe de projet* : « Il n'est pas question de reprendre les quinze écrans. »
->
-> — *Direction* : « Un écran ne doit même pas pouvoir savoir que ces contrôles existent. »
+**Règles**
 
-## 2. Règles de gestion
+| Type | Durée | Zones | Préparation |
+|---|---|---|---|
+| `INVITE` | 1 jour | hall | rien |
+| `ETUDIANT` | 365 jours | hall, bibliothèque, et laboratoire s'il est inscrit en chimie | demander à `Scolarite` |
+| `PERSONNEL` | 1095 jours | hall, bibliothèque, bureaux | prendre un nouveau code dans `Coffre` |
 
 | N° | Règle |
 |----|-------|
-| R1 | Un `MEDECIN` peut lire et écrire. Un `INFIRMIER` peut lire. Un `ADMINISTRATIF` n'a aucun accès. Un accès interdit lève `AccesRefuse`. |
-| R2 | Un accès interdit ne provoque **aucun** appel à l'hébergeur, ni ouverture de connexion. |
-| R3 | Un dossier lu reste valable 5 minutes. Pendant ce temps, une nouvelle lecture n'appelle pas l'hébergeur. À 5 minutes exactement, il est périmé. |
-| R4 | Les droits sont vérifiés à chaque lecture, même si le dossier est déjà disponible localement. |
-| R5 | Après l'ajout d'une note, la lecture suivante du dossier concerné rappelle l'hébergeur. Les autres dossiers ne sont pas touchés. |
-| R6 | Toute demande est tracée **avant** d'être exécutée : `LECTURE dossier=12 par=Dr Roux : OK` ou `ECRITURE dossier=12 par=M. Petit : REFUSE`. |
-| R7 | La connexion est ouverte au premier appel réellement nécessaire, une seule fois. |
+| R1 | Pour la même demande, la borne et le secrétariat donnent un badge équivalent. |
+| R2 | Un type inconnu lève `TypeInconnu`, sans prendre de code. |
+| R3 | Chaque badge du personnel a un code différent. |
 
-**Contraintes techniques**
+**Contraintes.** Ajouter un type ne modifie ni la borne, ni le secrétariat, ni les autres badges.
 
-- `Dossiers` et `DossiersDistants` ne doivent pas être modifiées.
-- L'heure est lue par la fonction `maintenant` (en millisecondes), pour que les tests maîtrisent le temps.
+**Projet** `situation-1`, paquet `campus`. Non modifiables : `campus/badge/Badges.kt`, `campus/services/Services.kt`, `campus/guichet/Guichet.kt`.
 
-## 3. Le projet fourni
+**Scénario du diagramme de séquence.** Léa, inscrite en chimie, demande un badge `ETUDIANT` à la borne.
 
-Un projet Kotlin/Maven qui compile et s'exécute, dans le paquet `fr.uga.miage.m1.clinique`. Lancez `Main.kt` avant de commencer pour constater les défauts.
+**Questions de justification (b)**
 
-| Paquet | Contenu |
-|--------|---------|
-| `dossiers` | `Dossiers`, l'interface utilisée par les écrans, non modifiable |
-| `hebergeur` | bibliothèque certifiée, non modifiable |
-| `ecrans` | deux des quinze écrans, non modifiables |
-| `personnel` | employés et rôles |
-| `audit` | journal de traçabilité |
-| `configuration` | `creerDossiers`, qui relie les objets : gardez la signature, changez le corps |
+1. Une seule classe avec un `when` sur le type, ou une petite classe de création par type ? Que choisissez-vous, et en quoi est-ce mieux ici ?
+2. Un collègue propose de mettre ces règles dans les constructeurs : `BadgeEtudiant(nom)` appellerait lui-même `Scolarite`. Que lui répondez-vous ?
 
-Les autres choix (nouvelles classes, nouveaux paquets, suppression de l'ancien code) vous appartiennent. Une partie des tests échoue au départ : c'est normal.
+---
 
-## 4. Travail demandé
+# Situation 2 — Le logiciel de retouche photo
 
-### Partie A — Analyse (4 pts)
+**Contexte.** Un logiciel applique des opérations à une photo en niveaux de gris : éclaircir, passer en négatif, retourner en miroir. L'utilisateur veut annuler et rétablir ses opérations. `EditeurHistorique` essaie de le faire avec un `when`.
 
-1. Quel est le point commun entre les quatre conclusions de l'audit ? Pourquoi ne pas traiter le problème dans les écrans, ni dans la bibliothèque ? **(1,5 pt)**
-2. Quel patron de conception répond à ce besoin ? Justifiez par son **intention**. Le cours et la littérature en distinguent plusieurs variantes : lesquelles reconnaissez-vous ici ? **(1,5 pt)**
-3. Citez un patron dont le diagramme de classes est presque identique et expliquez ce qui les distingue. **(1 pt)**
+**Ce que dit l'équipe**
 
-### Partie B — Modélisation avec StarUML (8 pts)
+> — *Photographe* : « J'éclaircis, j'annule… et ma photo n'est plus la même qu'avant ! »
+>
+> — *Photographe encore* : « Je veux annuler dix fois de suite, puis tout rétablir, et voir la liste de ce que j'ai fait. »
+>
+> — *Développeuse* : « Une opération, c'est un nom, un réglage, une façon de la faire et une façon de la défaire. Aujourd'hui tout cela est éparpillé. »
+>
+> — *Chef de produit* : « On ajoutera vingt opérations, et un bouton par opération. L'éditeur ne doit pas grossir à chaque fois. »
 
-4. **Diagramme de classes** de votre solution, avec le rôle de chaque classe dans le patron. **(4 pts)**
-5. **Diagramme de séquence** : un médecin lit le dossier 12, un administratif tente de le lire, puis un infirmier le lit une minute plus tard. **(4 pts)**
+**Règles**
 
-### Partie C — Implémentation en Kotlin (6 pts)
+| Opération | Effet sur chaque point (0 = noir, 255 = blanc) |
+|---|---|
+| `ECLAIRCIR` | ajoute la valeur, sans dépasser 255 |
+| `NEGATIF` | 255 − point |
+| `MIROIR` | inverse l'ordre des points |
 
-6. Implémentez votre solution. `creerDossiers` doit créer vos objets, `Main.kt` doit fonctionner sans modification et tous les tests fournis doivent passer.
+| N° | Règle |
+|----|-------|
+| R1 | `annuler()` remet la photo exactement comme avant la dernière opération. On peut l'appeler plusieurs fois. |
+| R2 | `retablir()` refait la dernière opération annulée. |
+| R3 | Une nouvelle opération efface celles qui attendaient d'être rétablies. |
+| R4 | Annuler ou rétablir quand il n'y a rien à faire ne fait rien. |
+| R5 | `historique()` donne les opérations actives : `[ECLAIRCIR 60, MIROIR]`. Un nom inconnu lève `IllegalArgumentException`. |
 
-### Partie D — Évolution (2 pts)
+**Contraintes.** Ajouter une opération ne modifie pas l'éditeur.
 
-7. Avez-vous regroupé droits, traçabilité et conservation locale dans une seule classe ? Défendez votre choix et décrivez l'autre option. **(1 pt)**
-8. Vous séparez ces trois responsabilités en trois objets qui s'appellent l'un l'autre. Dans quel ordre les placer, et quelle règle serait violée si la conservation locale passait en premier ? **(1 pt)**
+**Projet** `situation-2`, paquet `photo`. Non modifiables : `photo/image/Photo.kt`, `photo/editeur/Editeur.kt`.
 
-## 5. Rendu
+**Scénario du diagramme de séquence.** L'utilisateur éclaircit de 60, annule, puis rétablit.
 
-Diagrammes (`.mdj` et export image) dans `uml/`, réponses rédigées dans `copie.md`, code dans `src/main/kotlin`.
+**Questions de justification (b)**
+
+1. Pour défaire `ECLAIRCIR 60`, un collègue enlève 60 à chaque point : « pas besoin de garder quoi que ce soit ». Que lui répondez-vous ? Votre solution est-elle meilleure pour les trois opérations ?
+2. Comment gardez-vous les opérations faites et annulées : deux piles, une liste avec une position, autre chose ? Comparez deux solutions.
+
+---
+
+# Situation 3 — La recherche d'adresses
+
+**Contexte.** Une application de covoiturage transforme des adresses en positions sur une carte. Les écrans utilisent l'interface `Geocodeur`. L'entreprise vient d'acheter l'accès à WorldMap, un service en ligne américain facturé à l'appel.
+
+**Ce que dit l'équipe**
+
+> — *Développeur* : « WorldMap répond par un tableau de deux nombres, longitude d'abord, et par `null` quand il ne trouve pas. Nos écrans attendent une `Position` ou une exception. »
+>
+> — *Conductrice* : « On m'a envoyée dans l'océan Indien. Latitude et longitude étaient inversées. »
+>
+> — *Comptable* : « Campus, gare, campus, gare… On paie cent fois la même question. »
+>
+> — *Cheffe de projet* : « Au-delà du nombre d'appels prévu par jour, on ne doit plus appeler du tout. Et les écrans ne doivent rien remarquer : ils demandent une position, c'est tout. »
+>
+> — *Développeur encore* : « L'an prochain, on passera peut-être chez un concurrent. Les règles sur les appels resteront les mêmes. »
+
+**Règles**
+
+| N° | Règle |
+|----|-------|
+| R1 | WorldMap rend `[longitude, latitude]`. Une `Position` a la latitude d'abord. |
+| R2 | Une adresse introuvable lève `AdresseInconnue`. Elle compte comme un appel et n'est pas retenue. |
+| R3 | Une adresse déjà trouvée n'est pas redemandée. Majuscules et espaces autour ne comptent pas : ` Gare ` et `gare` sont la même adresse. |
+| R4 | Quand le nombre d'appels du jour est atteint, une nouvelle adresse lève `QuotaAtteint` sans appeler WorldMap. Les adresses déjà trouvées répondent toujours. |
+
+**Projet** `situation-3`, paquets `carte` et `worldmap`. Non modifiables : `worldmap/WorldMapClient.kt`, `carte/recherche/Geocodeur.kt`.
+
+**Scénario du diagramme de séquence.** Un écran demande deux fois la gare, avec un quota d'un appel, puis demande la mairie.
+
+**Questions de justification (b)**
+
+1. Dans quel ordre vos objets s'appellent-ils, de l'écran jusqu'à WorldMap ? L'ordre inverse est-il possible, et serait-il moins bon ?
+2. Un collègue met tout dans une seule classe : « quarante lignes, une seule responsabilité, trouver une adresse ». Qu'y gagne-t-il, qu'y perd-il le jour où l'on change de fournisseur ?
+
+---
+
+# Situation 4 — Les sauvegardes de l'entreprise
+
+**Contexte.** Chaque nuit, un logiciel sauvegarde une base de données et un dossier de fichiers dans un coffre. Le contenu est compressé avant d'être déposé. `SauvegardesHistoriques.kt` contient deux fonctions presque identiques, chacune avec un `when` sur la compression.
+
+**Ce que dit l'équipe**
+
+> — *Auditeur* : « Ouvrir, lire, compresser, déposer, fermer : cette procédure est certifiée. Une nouvelle source de données remplit ses propres étapes, mais ne touche pas à la procédure. »
+>
+> — *Administratrice* : « Hier le coffre était plein. La sauvegarde a échoué et la connexion à la base est restée ouverte toute la journée. »
+>
+> — *Administratrice encore* : « En semaine je veux la compression rapide, le dimanche la plus forte. Je dois pouvoir changer entre deux lancements, sans recréer la sauvegarde. »
+>
+> — *Développeur* : « Trois sources et quatre compressions l'an prochain. Je ne veux pas douze classes. »
+
+**Règles**
+
+| Source | Ouvrir et fermer | Contenu lu |
+|---|---|---|
+| Base | `connecter()` puis `deconnecter()` | les tables, sauf celles qui commencent par `tmp_` |
+| Dossier | rien à ouvrir ni à fermer | tous les fichiers |
+
+| Compression | Effet |
+|---|---|
+| `AUCUNE` (par défaut) | le texte tel quel |
+| `ESPACES` | `sansEspaces(texte)` |
+| `REPETITIONS` | `repetitions(texte)` |
+
+| N° | Règle |
+|----|-------|
+| R1 | Étapes : ouvrir, lire, assembler les noms avec `;`, compresser, déposer, fermer. `lancer()` rend le texte déposé. |
+| R2 | On ferme toujours, même si le dépôt échoue. L'erreur remonte quand même à l'appelant. |
+| R3 | `compression(nom)` change la compression des lancements suivants. Un nom inconnu lève `IllegalArgumentException` et garde l'ancienne. |
+
+**Projet** `situation-4`, paquet `sauvegarde`. Non modifiables : `sauvegarde/materiel/Materiel.kt`, `sauvegarde/materiel/Algorithmes.kt`, `sauvegarde/plan/Sauvegarde.kt`.
+
+**Scénario du diagramme de séquence.** Sauvegarde de la base avec la compression `ESPACES`, alors que le coffre est plein.
+
+**Questions de justification (b)**
+
+1. Deux choses varient : la source et la compression. Avez-vous utilisé la même technique pour les deux ? Pourquoi ?
+2. Combien de classes votre solution demande-t-elle pour trois sources et quatre compressions ? Et si tout passait par l'héritage ? Concluez.

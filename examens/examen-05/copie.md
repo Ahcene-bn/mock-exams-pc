@@ -3,26 +3,82 @@
 Heure de début :
 Heure de fin :
 
-## Partie A — Analyse
+## Situation 1 — Les badges du campus
 
-**1.**
+**a.** Patron(s), et pourquoi :
 
-**2.**
+Patron proche écarté, et pourquoi :
 
-**3.**
+**b.** Choix techniques
 
-## Partie B — Modélisation
+1.
 
-**4.** Diagramme de classes : `uml/`
+2.
 
-**5.** Diagramme de séquence : `uml/`
+**c.** Diagramme de classes : `uml/`
 
-## Partie C — Implémentation
+**d.** Diagramme de séquence : `uml/`
 
-**6.** Remarques éventuelles sur le code :
+**e.** Remarques sur le code :
 
-## Partie D — Évolution
+**f.** Tests écrits :
 
-**7.**
+## Situation 2 — Le logiciel de retouche photo
 
-**8.**
+**a.** Patron(s), et pourquoi :
+
+Patron proche écarté, et pourquoi :
+
+**b.** Choix techniques
+
+1.
+
+2.
+
+**c.** Diagramme de classes : `uml/`
+
+**d.** Diagramme de séquence : `uml/`
+
+**e.** Remarques sur le code :
+
+**f.** Tests écrits :
+
+## Situation 3 — La recherche d'adresses
+
+**a.** Patron(s), et pourquoi :
+
+Patron proche écarté, et pourquoi :
+
+**b.** Choix techniques
+
+1.
+
+2.
+
+**c.** Diagramme de classes : `uml/`
+
+**d.** Diagramme de séquence : `uml/`
+
+**e.** Remarques sur le code :
+
+**f.** Tests écrits :
+
+## Situation 4 — Les sauvegardes de l'entreprise
+
+**a.** Patron(s), et pourquoi :
+
+Patron proche écarté, et pourquoi :
+
+**b.** Choix techniques
+
+1.
+
+2.
+
+**c.** Diagramme de classes : `uml/`
+
+**d.** Diagramme de séquence : `uml/`
+
+**e.** Remarques sur le code :
+
+**f.** Tests écrits :
