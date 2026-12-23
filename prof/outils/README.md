@@ -1,19 +1,13 @@
-# Outils de vérification
+# Outils des examens
 
 À lancer depuis la racine du dépôt. `TMP` désigne un dossier temporaire **hors** du dépôt.
 
-| Script | Rôle |
+| Commande | Rôle |
 |---|---|
-| `couverture.py` | vérifie que le plan couvre les 16 patrons (seuls une fois, et en mélange) |
-| `corriges.py <TMP/copie>` | copie le dépôt et y applique le code des `réponse.md` ; **le dossier de destination est effacé s'il existe** |
-| `diagrammes.mjs <racine du dépôt>` | vérifie la syntaxe des diagrammes Mermaid des corrigés |
+| `python prof/outils/nouvel_examen.py source.txt` | crée (ou remplace) un examen à partir d'un fichier source ; format décrit en tête du script |
+| `python prof/outils/corriges.py "$TMP/v" 01 02` | copie les examens, applique les corrigés, compile, lance tests et `Main` (avant et après) |
+| `python prof/outils/mots.py 01` | cherche les mots révélateurs dans les fichiers visibles |
+| `python prof/outils/couverture.py` | vérifie que le plan couvre les 16 patrons |
+| `node diagrammes.mjs <racine du dépôt> 01 02` | vérifie les diagrammes Mermaid ; à copier dans `$TMP/mm` après `npm i mermaid jsdom` |
 
-```shell
-python prof/outils/couverture.py
-python prof/outils/corriges.py "$TMP/copie" && cd "$TMP/copie" && mvn -q -B -T 3 test -Dmaven.test.failure.ignore=true
-# diagrammes : installer les dépendances hors du dépôt
-mkdir -p "$TMP/mm" && cp prof/outils/diagrammes.mjs "$TMP/mm" && cd "$TMP/mm" && npm init -y && npm i mermaid jsdom && node diagrammes.mjs "<racine du dépôt>"
-```
-
-Conventions lues par `corriges.py` dans un `réponse.md` : blocs ` ```kotlin ` commençant par `// fichier: chemin` ou `// test: chemin`, et une ligne ``Fichiers à supprimer : `chemin` ``.
-Les numéros d'examens et les paquets sont écrits en dur dans `corriges.py` et `diagrammes.mjs` : les adapter pour les examens à 4 situations.
+Conventions d'un `réponse.md` : blocs ` ```kotlin ` commençant par `// fichier : situation-1/paquet/Fichier.kt` ou `// test : situation-1/paquet/Test.kt`, et des lignes ``Fichiers à supprimer : `situation-1/paquet/Fichier.kt` ``.

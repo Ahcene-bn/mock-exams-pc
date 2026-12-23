@@ -66,14 +66,16 @@ Chaque patron à savoir apparaît **une fois seul** (S1 ou S2) et **au moins une
 
 | Examen | S1 | S2 | S3 | S4 |
 |--------|----|----|----|----|
-| 1 | Adaptateur | Observateur | Décorateur + Factory | Composite + Visiteur + Itérateur |
-| 2 | Stratégie | État | Composite + Itérateur | Abstract Factory + Builder + Singleton |
-| 3 | Builder | Proxy | Méthode + Factory | Commande + Composite + Observateur |
-| 4 | Singleton | Visiteur | État + Observateur | Adaptateur + Composite + Décorateur |
-| 5 | Factory | Commande | Adaptateur + Proxy | Méthode + Stratégie + Observateur |
-| 6 | Prototype | Décorateur | Builder + Composite | État + Observateur + Proxy |
-| 7 | Itérateur | Abstract Factory | Commande + Prototype | Décorateur + Stratégie + Factory |
-| 8 | Méthode | Composite | Stratégie + Factory | Prototype + Abstract Factory + Commande |
+| 1 | Adaptateur | Observateur | Décorateur + Factory | Composite + Visiteur |
+| 2 | Stratégie | État | Composite + Itérateur | Abstract Factory + Singleton |
+| 3 | Builder | Proxy | Méthode + Factory | Commande + Composite |
+| 4 | Singleton | Visiteur | État + Observateur | Adaptateur + Décorateur |
+| 5 | Factory | Commande | Adaptateur + Proxy | Méthode + Stratégie |
+| 6 | Prototype | Décorateur | Builder + Composite | État + Proxy |
+| 7 | Itérateur | Abstract Factory | Commande + Prototype | Décorateur + Stratégie |
+| 8 | Méthode | Composite | Stratégie + Factory | Prototype + Abstract Factory |
+
+**Mise à jour du 23 décembre 2026** : l'étudiant demande **un ou deux** patrons par situation, jamais trois. Le tableau ci-dessus fait foi ; dans la section 3, retirer le troisième patron des S4. Barème 4 / 4 / 6 / 6, temps 22 / 26 / 33 / 34 min. L'étudiant se sent faible en Abstract Factory et moyen sur les structurels. Chaque corrigé doit avoir un tableau « mots-clés de l'énoncé ».
 
 ## 3. Idées de situations
 

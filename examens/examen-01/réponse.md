@@ -1,6 +1,6 @@
 # Corrigé — Examen blanc 01
 
-> **STOP.** Ce fichier contient la solution complète.
+> **STOP.** Ce fichier contient toutes les solutions.
 > Ne descends pas avant d'avoir terminé tes 2 heures.
 
 .
@@ -43,130 +43,233 @@
 
 .
 
-## Patron attendu : Observateur (Observer)
+## Comment te corriger
 
-## Partie A — Analyse (4 pts)
+1. Compare ton analyse et tes diagrammes avec ceux d'ici. D'autres noms de classes sont acceptés si les rôles sont les mêmes.
+2. Copie chaque `CorrectionTest.kt` dans `src/test/kotlin` du projet et lance-le : il n'utilise que `Configuration.kt` et le code fourni, il marche donc avec ta solution.
+3. Note-toi avec le tableau du sujet. Dans une situation à deux patrons, chaque patron vaut la moitié de la question **a**.
 
-**1. Défauts (0,5 pt chacun, maximum 1,5)**
+# Situation 1 — Adaptateur
 
-- La station connaît chaque classe d'équipement : impossible d'en retirer un sans redémarrer (« l'écran de la caisse sud »).
-- Les appels s'enchaînent sans isolation : une exception de la passerelle SMS empêche la sirène de sonner (« la sirène n'a pas sonné »).
-- Toute nouveauté oblige à modifier `StationMeteo` : principe ouvert/fermé violé (« à chaque demande, je modifie »).
-- La station décide aussi *quand* envoyer un SMS ou sonner : trop de responsabilités.
+**Les mots-clés de l'énoncé**
 
-**2. Patron (1,5 pt)**
+| Indice | Ce qu'il veut dire |
+|---|---|
+| « Les deux ne sont pas compatibles » | deux interfaces existantes à faire collaborer |
+| « livrée compilée », « on n'y touche pas » | on ne peut modifier aucun des deux côtés |
+| euros / centimes, exceptions / codes | il faut **traduire** les données dans les deux sens |
 
-L'Observateur met en place un mécanisme de souscription : plusieurs objets sont prévenus quand l'état d'un autre change, sans que celui-ci les connaisse. L'objet observé est la station, les abonnés sont les équipements. Les mots du sujet qui y mènent : « mis en service ou retiré pendant que le logiciel tourne », « ne plus connaître aucun type d'équipement ».
+**Justification.** L'Adaptateur fait collaborer deux interfaces incompatibles en transformant les données de l'une pour l'autre. Le guichet garde `Paiement`, NordPay reste tel quel, et changer de fournisseur revient à écrire un autre adaptateur.
 
-**3. Patron écarté (1 pt, une seule réponse argumentée suffit)**
-
-- **Médiateur** : il centralise des échanges dans plusieurs sens entre collègues. Ici, l'information va dans un seul sens.
-- **Chaîne de responsabilité** : la demande circule de maillon en maillon et peut s'arrêter en route. Ici, tous doivent recevoir le relevé, même si l'un échoue.
-- **Commande** : utile pour mettre en file ou annuler une action, ce que personne ne demande.
-
-L'**Adaptateur** est présent mais secondaire : chaque abonné traduit le relevé vers l'API d'un prestataire. Le mentionner est un plus.
-
-## Partie B — Modélisation (8 pts)
-
-**4. Diagramme de classes (4,5 pts)**
+**Patrons proches écartés**
+- *Façade* : elle offre une interface **nouvelle et simplifiée** devant un ensemble de classes. Ici l'interface attendue existe déjà.
+- *Proxy* : il garde **la même** interface que l'objet réel. Ici elles sont différentes.
 
 ```mermaid
 classDiagram
-    class StationMeteo {
-        <<sujet>>
-        -abonnes : MutableSet~ObservateurReleve~
-        -dernier : Releve?
-        +abonner(o : ObservateurReleve)
-        +desabonner(o : ObservateurReleve)
-        +enregistrer(r : Releve)
-    }
-    class ObservateurReleve {
-        <<interface>>
-        +surReleve(r : Releve)
-    }
-    class AlarmeSonore {
-        -sonne : Boolean
-    }
-    StationMeteo o--> "0..*" ObservateurReleve
-    ObservateurReleve <|.. AffichageCaisse
-    ObservateurReleve <|.. AlertePisteurs
-    ObservateurReleve <|.. AlarmeSonore
-    AffichageCaisse --> EcranCaisse
-    AlertePisteurs --> PasserelleSms
-    AlarmeSonore --> Sirene
+    class Guichet { +vendre(places) String }
+    class Paiement { <<interface>> +encaisser(montant) Recu }
+    class PaiementNordPay { -terminal NordPay +encaisser(montant) Recu }
+    class NordPay { +startTransaction(cents, currency) Int +lastReference() String }
+    Guichet --> Paiement
+    Paiement <|.. PaiementNordPay
+    PaiementNordPay --> NordPay : délègue
 ```
 
-| Critère | Points |
-|---------|--------|
-| Interface d'abonné, avec sa méthode | 1 |
-| Station avec abonnement, désabonnement et notification | 1 |
-| Agrégation `0..*` vers l'**interface**, pas vers les classes concrètes | 1 |
-| Trois abonnés concrets reliés au matériel non modifié | 1 |
-| Rôles indiqués | 0,5 |
-
-**5. Diagramme de séquence (3,5 pts)**
+Rôles : `Guichet` = Client, `Paiement` = Interface cible, `PaiementNordPay` = Adaptateur (version objet), `NordPay` = Service adapté.
 
 ```mermaid
 sequenceDiagram
-    actor E as Exploitant
-    participant S as StationMeteo
-    participant A as AffichageCaisse
-    participant P as AlertePisteurs
-    participant G as PasserelleSms
-    participant L as AlarmeSonore
-    participant M as Sirene
-    E->>S: enregistrer(releve FORT)
-    S->>S: releve différent du dernier ?
-    Note over S,M: boucle "pour chaque abonné", dépliée ici
-    S->>A: surReleve(releve)
-    A-->>S: écran mis à jour
-    S->>P: surReleve(releve)
-    P->>G: envoyerAuxPisteurs(texte)
-    G--xP: PasserelleIndisponible
-    P--xS: PasserelleIndisponible
-    Note over S: exception capturée, la boucle continue
-    S->>L: surReleve(releve)
-    L->>M: declencher()
+    actor C as Caissière
+    participant G as Guichet
+    participant A as PaiementNordPay
+    participant N as NordPay
+    C->>G: vendre(2)
+    G->>A: encaisser(19.90)
+    A->>N: startTransaction(1990, "EUR")
+    N-->>A: 0
+    A->>N: lastReference()
+    N-->>A: "NP-1"
+    A-->>G: Recu("NP-1", 19.90)
+    G-->>C: "2 place(s), reçu NP-1"
+    C->>G: vendre(40)
+    G->>A: encaisser(398.0)
+    A->>N: startTransaction(39800, "EUR")
+    N-->>A: 51
+    A--xG: PaiementRefuse("Fonds insuffisants")
+    G-->>C: "paiement refusé"
 ```
 
-Points : boucle, en fragment `loop` ou dépliée (1), appels passant par l'interface commune (1), exception capturée **dans** la boucle (1), sirène atteinte (0,5).
-
-## Partie C — Implémentation (6 pts)
-
-Fichiers à supprimer : `exploitation/RegieProvisoire.kt`.
+Fichiers à supprimer : `situation-1/cinema/billetterie/AncienTerminal.kt`
 
 ```kotlin
-// fichier: meteo/StationMeteo.kt
-package fr.uga.miage.m1.ski.meteo
+// fichier : situation-1/cinema/billetterie/PaiementNordPay.kt
+package cinema.billetterie
 
-/** Rôle : observateur. */
-fun interface ObservateurReleve {
-    fun surReleve(releve: Releve)
+import kotlin.math.roundToLong
+import nordpay.NordPay
+
+class PaiementNordPay(private val terminal: NordPay) : Paiement {
+
+    override fun encaisser(montant: Double): Recu {
+        require(montant > 0) { "Montant invalide : $montant" }
+        val code = terminal.startTransaction((montant * 100).roundToLong(), "EUR")
+        return when (code) {
+            0 -> Recu(terminal.lastReference(), montant)
+            51 -> throw PaiementRefuse("Fonds insuffisants")
+            91 -> throw PaiementRefuse("Terminal injoignable")
+            else -> throw PaiementRefuse("Erreur $code")
+        }
+    }
+}
+```
+
+```kotlin
+// fichier : situation-1/cinema/configuration/Configuration.kt
+package cinema.configuration
+
+import cinema.billetterie.Paiement
+import cinema.billetterie.PaiementNordPay
+import nordpay.NordPay
+
+fun creerPaiement(terminal: NordPay): Paiement = PaiementNordPay(terminal)
+```
+
+```kotlin
+// test : situation-1/cinema/CorrectionTest.kt
+package cinema
+
+import cinema.billetterie.PaiementRefuse
+import cinema.billetterie.Recu
+import cinema.configuration.creerPaiement
+import kotlin.test.assertEquals
+import nordpay.NordPay
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+
+class CorrectionTest {
+    private val terminal = NordPay()
+    private val paiement = creerPaiement(terminal)
+
+    @Test
+    fun `le montant arrive en centimes et sans perte`() {
+        assertEquals(Recu("NP-1", 19.99), paiement.encaisser(19.99))
+        assertEquals(listOf("1999 EUR"), terminal.journal)
+    }
+
+    @Test
+    fun `les codes deviennent des refus lisibles`() {
+        assertEquals("Fonds insuffisants", assertThrows<PaiementRefuse> { paiement.encaisser(400.0) }.message)
+        assertEquals("Erreur 5", assertThrows<PaiementRefuse> { paiement.encaisser(1000.0) }.message)
+        terminal.online = false
+        assertEquals("Terminal injoignable", assertThrows<PaiementRefuse> { paiement.encaisser(10.0) }.message)
+    }
+
+    @Test
+    fun `un montant nul est refuse sans appeler le terminal`() {
+        assertThrows<IllegalArgumentException> { paiement.encaisser(0.0) }
+        assertEquals(0, terminal.journal.size)
+    }
+}
+```
+
+**b. Choix techniques**
+
+1. **Attribut (composition).** On peut brancher n'importe quel objet `NordPay`, y compris un faux dans les tests, et on n'expose pas `startTransaction` au guichet. L'héritage lie la classe à une seule implémentation, impossible si la classe est finale (cas par défaut en Kotlin). Coût : une ligne de délégation par appel.
+2. Le guichet dépendrait d'une bibliothèque externe : au prochain fournisseur, il faudrait modifier et retester un code qui marche. Les centimes et les codes seraient aussi recopiés partout où l'on encaisse. Sa proposition est plus courte, mais seulement tant qu'il n'y a qu'un fournisseur et un seul appel.
+
+**Pièges.** `(19.99 * 100).toLong()` donne 1998 : il faut arrondir. Le `when` sur les codes est normal ici, c'est la traduction elle-même.
+
+---
+
+# Situation 2 — Observateur
+
+**Les mots-clés de l'énoncé**
+
+| Indice | Ce qu'il veut dire |
+|---|---|
+| « À chaque changement, plusieurs services doivent être prévenus » | un objet change, plusieurs réagissent |
+| « brancher le samedi et la débrancher le dimanche » | un mécanisme de souscription, à l'exécution |
+| « Elle connaît tout le monde » | il faut couper la dépendance vers les classes concrètes |
+
+**Justification.** L'Observateur met en place un mécanisme de souscription pour que plusieurs objets soient notifiés des changements d'un autre. La régie ne garde qu'une liste d'`Abonne`.
+
+**Patrons proches écartés**
+- *Médiateur* : il organise des échanges **croisés** entre des objets qui se parlent. Ici l'information va dans un seul sens.
+- *État* : « ouverte / fermée » est une simple valeur, le comportement de la régie ne change pas selon le statut.
+
+```mermaid
+classDiagram
+    class Regie { <<interface>> +statut(piste) Statut +changer(piste, nouveau) }
+    class RegieCentrale { -statuts Map -abonnes List +abonner(a) +desabonner(a) +changer(piste, nouveau) }
+    class Abonne { <<interface>> +changement(piste, statut) }
+    class AbonnePanneau
+    class AbonneAppli
+    class AbonneSecours
+    Regie <|.. RegieCentrale
+    RegieCentrale o--> "*" Abonne
+    Abonne <|.. AbonnePanneau
+    Abonne <|.. AbonneAppli
+    Abonne <|.. AbonneSecours
+    AbonnePanneau --> Panneau
+    AbonneAppli --> Appli
+    AbonneSecours --> Secours
+```
+
+Rôles : `RegieCentrale` = Diffuseur (sujet), `Abonne` = Observateur, `AbonneX` = Observateurs concrets.
+
+```mermaid
+sequenceDiagram
+    actor O as Opérateur
+    participant R as RegieCentrale
+    participant A as Abonne
+    O->>R: changer("Casserousse", FERMEE)
+    R->>R: statut("Casserousse") = OUVERTE
+    loop pour chaque abonné
+        R->>A: changement("Casserousse", FERMEE)
+        alt service en panne
+            A--xR: exception
+            R->>R: note la panne et continue
+        else service disponible
+            A-->>R: ok
+        end
+    end
+    O->>R: changer("Casserousse", FERMEE)
+    R->>R: statut identique, rien à faire
+```
+
+Fichiers à supprimer : `situation-2/ski/regie/RegieHistorique.kt`
+
+```kotlin
+// fichier : situation-2/ski/regie/RegieCentrale.kt
+package ski.regie
+
+interface Abonne {
+    fun changement(piste: String, statut: Statut)
 }
 
-/** Rôle : sujet. Ne connaît que l'interface. */
-class StationMeteo {
-    // LinkedHashSet : pas de doublon (R2) et ordre d'insertion conservé (R7)
-    private val abonnes = linkedSetOf<ObservateurReleve>()
-    private var dernier: Releve? = null
+class RegieCentrale : Regie {
+    private val statuts = mutableMapOf<String, Statut>()
+    private val abonnes = mutableListOf<Abonne>()
 
-    fun abonner(observateur: ObservateurReleve) {
-        abonnes += observateur
+    fun abonner(abonne: Abonne) {
+        if (abonne !in abonnes) abonnes.add(abonne)
     }
 
-    fun desabonner(observateur: ObservateurReleve) {
-        abonnes -= observateur
+    fun desabonner(abonne: Abonne) {
+        abonnes.remove(abonne)
     }
 
-    fun enregistrer(releve: Releve) {
-        if (releve == dernier) return
-        dernier = releve
-        // toList() : copie, pour qu'un abonné puisse se retirer pendant la boucle
+    override fun statut(piste: String): Statut = statuts[piste] ?: Statut.FERMEE
+
+    override fun changer(piste: String, nouveau: Statut) {
+        if (statut(piste) == nouveau) return
+        statuts[piste] = nouveau
         for (abonne in abonnes.toList()) {
             try {
-                abonne.surReleve(releve)
-            } catch (e: RuntimeException) {
-                System.err.println("Équipement en échec : ${e.message}")
+                abonne.changement(piste, nouveau)
+            } catch (e: Exception) {
+                println("Service ignoré : ${e.message}")
             }
         }
     }
@@ -174,104 +277,533 @@ class StationMeteo {
 ```
 
 ```kotlin
-// fichier: exploitation/Equipements.kt
-package fr.uga.miage.m1.ski.exploitation
+// fichier : situation-2/ski/regie/Abonnes.kt
+package ski.regie
 
-import fr.uga.miage.m1.ski.materiel.EcranCaisse
-import fr.uga.miage.m1.ski.materiel.PasserelleSms
-import fr.uga.miage.m1.ski.materiel.Sirene
-import fr.uga.miage.m1.ski.meteo.ObservateurReleve
-import fr.uga.miage.m1.ski.meteo.Releve
-import fr.uga.miage.m1.ski.meteo.Risque
+import ski.materiel.Appli
+import ski.materiel.Panneau
+import ski.materiel.Secours
 
-class AffichageCaisse(private val ecran: EcranCaisse) : ObservateurReleve {
-    override fun surReleve(releve: Releve) =
-        ecran.afficher(releve.ventKmH, releve.neigeCm, releve.risque.name)
+class AbonnePanneau(private val panneau: Panneau) : Abonne {
+    override fun changement(piste: String, statut: Statut) = panneau.afficher("$piste : $statut")
 }
 
-class AlertePisteurs(private val passerelle: PasserelleSms) : ObservateurReleve {
-    override fun surReleve(releve: Releve) {
-        if (releve.risque == Risque.FORT) {
-            passerelle.envoyerAuxPisteurs("Risque FORT : fermeture des pistes")
+class AbonneAppli(private val appli: Appli) : Abonne {
+    override fun changement(piste: String, statut: Statut) = appli.pousser(piste, "$statut")
+}
+
+class AbonneSecours(private val secours: Secours) : Abonne {
+    override fun changement(piste: String, statut: Statut) {
+        if (statut == Statut.FERMEE) secours.evacuer(piste)
+    }
+}
+```
+
+```kotlin
+// fichier : situation-2/ski/configuration/Configuration.kt
+package ski.configuration
+
+import ski.materiel.Appli
+import ski.materiel.Panneau
+import ski.materiel.Secours
+import ski.regie.AbonneAppli
+import ski.regie.AbonnePanneau
+import ski.regie.AbonneSecours
+import ski.regie.Regie
+import ski.regie.RegieCentrale
+
+fun creerRegie(panneau: Panneau, appli: Appli, secours: Secours): Regie {
+    val regie = RegieCentrale()
+    regie.abonner(AbonnePanneau(panneau))
+    regie.abonner(AbonneAppli(appli))
+    regie.abonner(AbonneSecours(secours))
+    return regie
+}
+```
+
+```kotlin
+// test : situation-2/ski/CorrectionTest.kt
+package ski
+
+import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
+import ski.configuration.creerRegie
+import ski.materiel.Appli
+import ski.materiel.Panneau
+import ski.materiel.Secours
+import ski.regie.Statut
+
+class CorrectionTest {
+    private val panneau = Panneau()
+    private val appli = Appli()
+    private val secours = Secours()
+    private val regie = creerRegie(panneau, appli, secours)
+
+    @Test
+    fun `une ouverture previent le panneau et l appli mais pas les secours`() {
+        regie.changer("Olympique", Statut.OUVERTE)
+        assertEquals(listOf("Olympique : OUVERTE"), panneau.lignes)
+        assertEquals(listOf("Olympique/OUVERTE"), appli.messages)
+        assertEquals(0, secours.evacuations.size)
+    }
+
+    @Test
+    fun `sans vrai changement personne n est prevenu`() {
+        regie.changer("Olympique", Statut.FERMEE)
+        regie.changer("Olympique", Statut.OUVERTE)
+        regie.changer("Olympique", Statut.OUVERTE)
+        assertEquals(1, appli.messages.size)
+    }
+
+    @Test
+    fun `un panneau en panne ne bloque pas les secours`() {
+        regie.changer("Olympique", Statut.OUVERTE)
+        panneau.enPanne = true
+        regie.changer("Olympique", Statut.FERMEE)
+        assertEquals(listOf("Olympique"), secours.evacuations)
+        assertEquals(Statut.FERMEE, regie.statut("Olympique"))
+    }
+}
+```
+
+Test attendu en plus, avec les noms de ce corrigé (à adapter aux tiens) :
+
+```kotlin
+// test : situation-2/ski/BranchementTest.kt
+package ski
+
+import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
+import ski.materiel.Radio
+import ski.regie.Abonne
+import ski.regie.RegieCentrale
+import ski.regie.Statut
+
+class BranchementTest {
+    @Test
+    fun `la radio debranchee ne recoit plus rien`() {
+        val radio = Radio()
+        val abonne = object : Abonne {
+            override fun changement(piste: String, statut: Statut) = radio.annoncer(piste)
         }
+        val regie = RegieCentrale()
+        regie.abonner(abonne)
+        regie.changer("Olympique", Statut.OUVERTE)
+        regie.desabonner(abonne)
+        regie.changer("Olympique", Statut.FERMEE)
+        assertEquals(listOf("Olympique"), radio.annonces)
     }
 }
+```
 
-class AlarmeSonore(private val sirene: Sirene) : ObservateurReleve {
-    private var sonne = false
+**b. Choix techniques**
 
-    override fun surReleve(releve: Releve) {
-        val doitSonner = releve.risque == Risque.FORT
-        if (doitSonner == sonne) return
-        if (doitSonner) sirene.declencher() else sirene.arreter()
-        sonne = doitSonner
+1. **Paramètres (mode « push »).** Les services ont tous besoin des deux mêmes informations, ils ne dépendent pas de la régie et se testent seuls. Aller lire (« pull ») est meilleur si chaque service a besoin de données différentes, mais il couple les services à la régie et peut lire un statut déjà changé.
+2. On gagne : un service lent ne retarde pas les secours. On perd : l'ordre n'est plus garanti (« fermée » peut arriver avant « ouverte »), les erreurs sont plus dures à suivre, les tests aussi. Avec trois services rapides, l'appel simple suffit.
+
+**Pièges.** Le `if` sur `FERMEE` va dans l'abonné des secours, pas dans la régie. On parcourt une copie de la liste pour supporter un débranchement pendant l'annonce.
+
+---
+
+# Situation 3 — Décorateur + Factory
+
+**Les mots-clés de l'énoncé**
+
+| Indice | Ce qu'il veut dire |
+|---|---|
+| « à combiner librement au moment de la location » | ajouter des comportements **dynamiquement** → Décorateur |
+| « pas une classe par combinaison », « deux antivols » | empiler des enveloppes plutôt qu'hériter → Décorateur |
+| « s'utilise exactement comme un vélo seul » | même interface que l'objet enveloppé → Décorateur |
+| « Je ne veux pas savoir quels objets il y a derrière » | cacher les classes concrètes → Factory |
+| « La création est recopiée » | un seul endroit pour créer → Factory |
+
+**Justification.** Le Décorateur place le vélo dans des enveloppes qui implémentent la même interface et ajoutent chacune leur prix. La Factory encapsule l'assemblage : l'accueil donne un nom et reçoit une `Location`. Les deux vont bien ensemble, car empiler des décorateurs à la main est long et facile à rater.
+
+**Patrons proches écartés**
+- *Composite* : lui aussi contient des objets du même type, mais **plusieurs** enfants. Une option n'enveloppe qu'**un seul** objet et ajoute quelque chose.
+- *Builder* : il construit étape par étape un objet dont l'appelant choisit les morceaux. Ici l'accueil ne choisit rien, il donne un nom.
+- *Abstract Factory* : il n'y a pas de famille de produits assortis, un seul type d'objet est créé.
+
+```mermaid
+classDiagram
+    class Location { <<interface>> +description() String +prix() Int }
+    class VeloVille
+    class VeloElectrique
+    class Option { <<abstract>> #base Location }
+    class SiegeEnfant
+    class Antivol
+    class Assurance
+    class CatalogueFormules { +creer(formule) Location }
+    Location <|.. VeloVille
+    Location <|.. VeloElectrique
+    Location <|.. Option
+    Option o--> "1" Location : enveloppe
+    Option <|-- SiegeEnfant
+    Option <|-- Antivol
+    Option <|-- Assurance
+    Accueil --> CatalogueFormules
+    CatalogueFormules ..> Location : crée
+```
+
+Rôles : `Location` = Composant (et Produit), vélos = Composants concrets, `Option` = Décorateur de base, options = Décorateurs concrets, `CatalogueFormules` = Factory. La forme « Factory Method », avec une classe créatrice par formule, est acceptée aussi.
+
+```mermaid
+sequenceDiagram
+    participant A as Accueil
+    participant F as CatalogueFormules
+    participant S as Assurance
+    participant V as Antivol
+    participant E as VeloElectrique
+    A->>F: creer("SERENITE")
+    F->>E: new
+    F->>V: new (électrique)
+    F->>S: new (antivol)
+    F-->>A: Location
+    A->>S: prix()
+    S->>V: prix()
+    V->>E: prix()
+    E-->>V: 2500
+    V-->>S: 2650
+    S-->>A: 2915
+```
+
+Fichiers à supprimer : `situation-3/velo/location/LocationHistorique.kt`
+
+```kotlin
+// fichier : situation-3/velo/location/Velos.kt
+package velo.location
+
+class VeloVille : Location {
+    override fun description() = "Vélo de ville"
+    override fun prix() = 1200
+}
+
+class VeloElectrique : Location {
+    override fun description() = "Vélo électrique"
+    override fun prix() = 2500
+}
+```
+
+```kotlin
+// fichier : situation-3/velo/location/Options.kt
+package velo.location
+
+abstract class Option(protected val base: Location) : Location
+
+class SiegeEnfant(base: Location) : Option(base) {
+    override fun description() = base.description() + " + siège enfant"
+    override fun prix() = base.prix() + 300
+}
+
+class Antivol(base: Location) : Option(base) {
+    override fun description() = base.description() + " + antivol"
+    override fun prix() = base.prix() + 150
+}
+
+class Assurance(base: Location) : Option(base) {
+    override fun description() = base.description() + " + assurance"
+    override fun prix() = base.prix() + base.prix() * 10 / 100
+}
+```
+
+```kotlin
+// fichier : situation-3/velo/location/CatalogueFormules.kt
+package velo.location
+
+class CatalogueFormules {
+    fun creer(formule: String): Location = when (formule) {
+        "FAMILLE" -> Antivol(SiegeEnfant(VeloVille()))
+        "SERENITE" -> Assurance(Antivol(VeloElectrique()))
+        "BALADE" -> Assurance(Antivol(Antivol(VeloVille())))
+        else -> throw FormuleInconnue(formule)
     }
 }
 ```
 
 ```kotlin
-// fichier: exploitation/RegieStation.kt
-package fr.uga.miage.m1.ski.exploitation
+// fichier : situation-3/velo/configuration/Configuration.kt
+package velo.configuration
 
-import fr.uga.miage.m1.ski.meteo.ObservateurReleve
-import fr.uga.miage.m1.ski.meteo.Releve
-import fr.uga.miage.m1.ski.meteo.StationMeteo
+import velo.location.CatalogueFormules
+import velo.location.Location
 
-class RegieStation(
-    private val station: StationMeteo,
-    private val observateurs: Map<Equipement, ObservateurReleve>,
-) : Regie {
-    override fun mettreEnService(equipement: Equipement) =
-        station.abonner(observateurs.getValue(equipement))
+fun creerLocation(formule: String): Location = CatalogueFormules().creer(formule)
+```
 
-    override fun retirer(equipement: Equipement) =
-        station.desabonner(observateurs.getValue(equipement))
+```kotlin
+// test : situation-3/velo/CorrectionTest.kt
+package velo
 
-    override fun nouveauReleve(releve: Releve) = station.enregistrer(releve)
+import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import velo.configuration.creerLocation
+import velo.location.FormuleInconnue
+
+class CorrectionTest {
+    @Test
+    fun `les options s ajoutent dans l ordre`() {
+        assertEquals("Vélo de ville + siège enfant + antivol", creerLocation("FAMILLE").description())
+        assertEquals(1650, creerLocation("FAMILLE").prix())
+    }
+
+    @Test
+    fun `l assurance porte sur tout ce qui precede`() {
+        assertEquals(2915, creerLocation("SERENITE").prix())
+    }
+
+    @Test
+    fun `une option peut etre prise deux fois`() {
+        assertEquals("Vélo de ville + antivol + antivol + assurance", creerLocation("BALADE").description())
+        assertEquals(1650, creerLocation("BALADE").prix())
+    }
+
+    @Test
+    fun `une formule inconnue est refusee`() {
+        assertThrows<FormuleInconnue> { creerLocation("TANDEM") }
+    }
+}
+```
+
+**b. Choix techniques**
+
+1. 2 × 2³ = **16 classes**, et le double à chaque nouvelle option. Avec le décorateur : 2 vélos + 3 options + 1 classe de base = **6**, et une seule de plus par option. L'héritage est figé à la compilation, la composition se choisit à l'exécution.
+2. La liste suffirait si chaque option ajoutait un montant fixe. Mais l'assurance dépend de **tout ce qui la précède** : la classe unique devrait connaître ce cas particulier et donc être modifiée à chaque option originale. Avec le décorateur, chaque option décide elle-même de son calcul. Coût : beaucoup de petits objets, et un ordre d'empilement à respecter.
+
+**Pièges.** L'ordre des enveloppes compte : l'assurance doit être **à l'extérieur**. Le `when` sur le nom est à sa place dans la factory, et nulle part ailleurs.
+
+---
+
+# Situation 4 — Composite + Visiteur
+
+**Les mots-clés de l'énoncé**
+
+| Indice | Ce qu'il veut dire |
+|---|---|
+| « contient […] d'autres dossiers, sans limite de profondeur » | arborescence → Composite |
+| « Un dossier se traite comme un document » | même interface pour la feuille et le conteneur → Composite |
+| « la liste des types […] ne bougera plus » | structure stable, condition pour utiliser le Visiteur |
+| « un nouveau traitement tous les mois », classes « gelées » | sortir les algorithmes des objets → Visiteur |
+| « Aucun test de type » | double répartition par `accepter` → Visiteur |
+
+**Justification.** Le Composite agence les archives en arbre et permet de les traiter comme des objets individuels. Le Visiteur sépare les algorithmes des objets sur lesquels ils opèrent : un traitement de plus = une classe de plus.
+
+**Patrons proches écartés**
+- *Stratégie* : elle remplace **une** façon de faire par une autre dans un contexte. Ici chaque traitement a un code différent **par type** d'élément.
+- *Itérateur* : il parcourt les éléments un par un, mais ne règle ni la distinction des types ni l'indentation de l'export.
+- *Décorateur* : pas d'ajout de comportement autour d'un seul objet.
+
+```mermaid
+classDiagram
+    class Archive { <<interface>> +accepter(v Visiteur) }
+    class Lettre { +titre +annee +pages }
+    class Photo { +titre +annee }
+    class Dossier { +titre +contenu List +ajouter(a) Dossier }
+    class Visiteur { <<interface>> +lettre(l) +photo(p) +dossier(d) }
+    class Comptage { +pages Int }
+    class Communication { +titres List }
+    class Export { +texte() String }
+    Archive <|.. Lettre
+    Archive <|.. Photo
+    Archive <|.. Dossier
+    Dossier o--> "*" Archive : contenu
+    Archive ..> Visiteur
+    Visiteur <|.. Comptage
+    Visiteur <|.. Communication
+    Visiteur <|.. Export
+```
+
+Rôles : `Archive` = Composant **et** Élément, `Lettre`/`Photo` = Feuilles, `Dossier` = Composite, `Visiteur` = Visiteur, les trois traitements = Visiteurs concrets.
+
+```mermaid
+sequenceDiagram
+    participant S as ArchivisteVisiteur
+    participant D as Dossier
+    participant V as Comptage
+    participant L as Lettre
+    participant D2 as sousDossier
+    participant P as Photo
+    S->>V: new
+    S->>D: accepter(comptage)
+    D->>V: dossier(this)
+    V->>L: accepter(this)
+    L->>V: lettre(this)
+    Note over V: pages += l.pages
+    V->>D2: accepter(this)
+    D2->>V: dossier(this)
+    V->>P: accepter(this)
+    P->>V: photo(this)
+    Note over V: pages += 1
+    S->>V: pages
+    V-->>S: total
+```
+
+Fichiers à supprimer : `situation-4/archives/service/ArchivisteHistorique.kt`
+
+```kotlin
+// fichier : situation-4/archives/fonds/Fonds.kt
+package archives.fonds
+
+interface Visiteur {
+    fun lettre(l: Lettre)
+    fun photo(p: Photo)
+    fun dossier(d: Dossier)
+}
+
+interface Archive {
+    fun accepter(v: Visiteur)
+}
+
+class Lettre(val titre: String, val annee: Int, val pages: Int) : Archive {
+    override fun accepter(v: Visiteur) = v.lettre(this)
+}
+
+class Photo(val titre: String, val annee: Int) : Archive {
+    override fun accepter(v: Visiteur) = v.photo(this)
+}
+
+class Dossier(val titre: String) : Archive {
+    private val elements = mutableListOf<Archive>()
+    val contenu: List<Archive> get() = elements
+
+    fun ajouter(a: Archive): Dossier {
+        elements.add(a)
+        return this
+    }
+
+    override fun accepter(v: Visiteur) = v.dossier(this)
 }
 ```
 
 ```kotlin
-// fichier: configuration/Configuration.kt
-package fr.uga.miage.m1.ski.configuration
+// fichier : situation-4/archives/service/Traitements.kt
+package archives.service
 
-import fr.uga.miage.m1.ski.exploitation.AffichageCaisse
-import fr.uga.miage.m1.ski.exploitation.AlarmeSonore
-import fr.uga.miage.m1.ski.exploitation.AlertePisteurs
-import fr.uga.miage.m1.ski.exploitation.Equipement
-import fr.uga.miage.m1.ski.exploitation.Regie
-import fr.uga.miage.m1.ski.exploitation.RegieStation
-import fr.uga.miage.m1.ski.materiel.EcranCaisse
-import fr.uga.miage.m1.ski.materiel.PasserelleSms
-import fr.uga.miage.m1.ski.materiel.Sirene
-import fr.uga.miage.m1.ski.meteo.StationMeteo
+import archives.fonds.Dossier
+import archives.fonds.Lettre
+import archives.fonds.Photo
+import archives.fonds.Visiteur
 
-fun creerRegie(ecran: EcranCaisse, sms: PasserelleSms, sirene: Sirene): Regie = RegieStation(
-    StationMeteo(),
-    mapOf(
-        Equipement.ECRAN to AffichageCaisse(ecran),
-        Equipement.SMS to AlertePisteurs(sms),
-        Equipement.SIRENE to AlarmeSonore(sirene),
-    ),
-)
+class Comptage : Visiteur {
+    var pages = 0
+
+    override fun lettre(l: Lettre) { pages += l.pages }
+    override fun photo(p: Photo) { pages += 1 }
+    override fun dossier(d: Dossier) { for (a in d.contenu) a.accepter(this) }
+}
+
+class Communication(private val annee: Int) : Visiteur {
+    val titres = mutableListOf<String>()
+
+    override fun lettre(l: Lettre) { if (annee - l.annee >= 75) titres.add(l.titre) }
+    override fun photo(p: Photo) { if (annee - p.annee >= 75) titres.add(p.titre) }
+    override fun dossier(d: Dossier) { for (a in d.contenu) a.accepter(this) }
+}
+
+class Export : Visiteur {
+    private val lignes = mutableListOf<String>()
+    private var niveau = 0
+
+    fun texte(): String = lignes.joinToString("\n")
+    private fun ligne(texte: String) { lignes.add("  ".repeat(niveau) + texte) }
+
+    override fun lettre(l: Lettre) = ligne("${l.titre} (${l.pages} p.)")
+    override fun photo(p: Photo) = ligne("${p.titre} (photo)")
+    override fun dossier(d: Dossier) {
+        ligne("[${d.titre}]")
+        niveau++
+        for (a in d.contenu) a.accepter(this)
+        niveau--
+    }
+}
+
+class ArchivisteVisiteur(private val fonds: Dossier) : Archiviste {
+    override fun pages(): Int {
+        val v = Comptage()
+        fonds.accepter(v)
+        return v.pages
+    }
+
+    override fun communicables(annee: Int): List<String> {
+        val v = Communication(annee)
+        fonds.accepter(v)
+        return v.titres
+    }
+
+    override fun export(): String {
+        val v = Export()
+        fonds.accepter(v)
+        return v.texte()
+    }
+}
 ```
 
-Points : structure du patron (3), règles R1 à R7 et tests verts (2), lisibilité et découplage (1).
+```kotlin
+// fichier : situation-4/archives/fonds/Donnees.kt
+package archives.fonds
 
-## Partie D — Évolution (2 pts)
+fun fondsPerrin(): Dossier {
+    val proces = Dossier("Procès").ajouter(Lettre("Jugement", 1938, 40)).ajouter(Photo("Façade", 1970))
+    val usine = Dossier("Usine").ajouter(Lettre("Contrat", 1965, 12)).ajouter(Photo("Atelier", 1931)).ajouter(proces)
+    return Dossier("Famille Perrin").ajouter(Lettre("Lettre de 1912", 1912, 3)).ajouter(usine).ajouter(Dossier("Divers"))
+}
+```
 
-**7.** Modifier la collection pendant qu'on la parcourt lève en général une `ConcurrentModificationException`. La boucle parcourt donc une copie (`abonnes.toList()`). Conséquence : un abonné retiré par un autre pendant la boucle reçoit encore ce relevé.
+```kotlin
+// fichier : situation-4/archives/configuration/Configuration.kt
+package archives.configuration
 
-**8.** *Pousser* le relevé : l'abonné n'a pas besoin de connaître la station, mais reçoit tout, même ce qu'il n'utilise pas. *Tirer* : l'abonné lit ce qu'il veut, mais dépend de la station. Ici le relevé est petit et immuable : pousser est préférable.
+import archives.fonds.fondsPerrin
+import archives.service.Archiviste
+import archives.service.ArchivisteVisiteur
 
-## Erreurs fréquentes
+fun creerArchiviste(): Archiviste = ArchivisteVisiteur(fondsPerrin())
+```
 
-- Placer le `try/catch` autour de toute la boucle : la règle R4 n'est pas respectée.
-- Laisser la station tester `risque == FORT` : c'est à chaque équipement de décider.
-- Créer un nouvel abonné à chaque `retirer` : le désabonnement ne trouve rien.
+```kotlin
+// test : situation-4/archives/CorrectionTest.kt
+package archives
 
-## À savoir de tête
+import archives.configuration.creerArchiviste
+import kotlin.test.assertEquals
+import org.junit.jupiter.api.Test
 
-- **Phrase** : un sujet prévient ses abonnés de ses changements, sans connaître leur type.
-- **Signaux dans un énoncé** : « prévenir », « plusieurs destinataires », « s'ajoute ou se retire en cours de route ».
-- **Squelette** : `Sujet { abonner, desabonner, notifier }` avec une agrégation `0..*` vers `Observateur { mettreAJour }`.
+class CorrectionTest {
+    private val archiviste = creerArchiviste()
+
+    @Test
+    fun `toutes les profondeurs sont comptees`() {
+        assertEquals(57, archiviste.pages())
+    }
+
+    @Test
+    fun `la limite de 75 ans est incluse`() {
+        assertEquals(listOf("Lettre de 1912", "Atelier", "Jugement"), archiviste.communicables(2027))
+        assertEquals(listOf("Lettre de 1912"), archiviste.communicables(1987))
+        assertEquals(listOf<String>(), archiviste.communicables(1986))
+    }
+
+    @Test
+    fun `l export decale chaque niveau`() {
+        val attendu = """
+            [Famille Perrin]
+              Lettre de 1912 (3 p.)
+              [Usine]
+                Contrat (12 p.)
+                Atelier (photo)
+                [Procès]
+                  Jugement (40 p.)
+                  Façade (photo)
+              [Divers]
+        """.trimIndent()
+        assertEquals(attendu, archiviste.export())
+    }
+}
+```
+
+**b. Choix techniques**
+
+1. Le `when` sur un type `sealed` est plus court et le compilateur signale un type oublié. Mais il exige que tous les types soient dans le même module, et chaque traitement répète le même `when`. Le visiteur donne une méthode nommée par type, un objet qui peut garder un état (total, niveau d'indentation), et il marche même si les classes viennent d'une bibliothèque gelée. Répondre « `sealed` me suffirait en Kotlin » est accepté si c'est argumenté.
+2. **Non.** Chaque nouveau type obligerait à modifier l'interface `Visiteur` et tous les visiteurs. On garderait le Composite, avec les opérations `pages()` et `export()` écrites directement dans chaque classe : un type de plus = une seule classe à écrire.
+
+**Pièges.** `accepter` n'est pas un parcours : c'est le visiteur qui décide de descendre dans un dossier. Si la liste des types changeait souvent, le Visiteur serait un mauvais choix, car chaque nouveau type modifie tous les visiteurs.

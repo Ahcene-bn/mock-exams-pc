@@ -10,8 +10,9 @@ Exception : s'il a fini un examen et demande la correction, on peut parler de ce
 ## L'examen réel
 
 - 2 h, **aucun document** : ni cours, ni TP, ni internet.
-- **4 mises en situation** de la vie réelle du développement, de difficulté croissante ; chacune cache un patron ou un mélange de patrons.
+- **4 mises en situation** de la vie réelle du développement, de difficulté croissante ; chacune cache **un ou deux** patrons, à deviner grâce aux mots-clés de l'énoncé.
 - Pour **chacune des 4** : lire la doc, trouver et justifier le patron, diagramme de classes **et** diagramme de séquence dans StarUML, implémentation en Kotlin, tests.
+- Plusieurs **questions de justification** par sujet : pourquoi ce patron, pourquoi ce choix technique, en quoi il est meilleur qu'un autre.
 - Il code dans IntelliJ **sans autocomplétion** et écrit **lui-même les tests** : ne pas en fournir avec le sujet.
 
 ## Écrire un examen
@@ -19,7 +20,7 @@ Exception : s'il a fini un examen et demande la correction, on peut parler de ce
 - De vrais mini-projets à compléter ou à refaire (plusieurs paquets, `Main.kt`, code existant mal conçu), pas un ou deux fichiers.
 - L'énoncé se suffit à lui-même et ne renvoie jamais au cours.
 - 25 à 50 lignes à écrire par situation, tests compris ; fournir tout ce qui n'apprend rien.
-- `réponse.md` : patron, justification, diagrammes, code, tests de correction, barème.
+- `réponse.md` : patron, mots-clés de l'énoncé, réponses aux questions de justification, diagrammes, code, tests de correction.
 - Vérifier avant de livrer : le code de départ compile, chaque corrigé passe ses tests, les diagrammes sont valides, aucun mot ne trahit le patron (`prof/outils/README.md`).
 
 ## Patrons à savoir (diapos du cours)
