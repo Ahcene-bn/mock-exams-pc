@@ -17,6 +17,7 @@
         <module>examens/examen-05</module>
         <module>examens/examen-06</module>
         <module>examens/examen-07</module>
+        <module>examens/examen-08</module>
     </modules>
 
     <properties>
